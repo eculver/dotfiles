@@ -1,0 +1,23 @@
+# SSH tunnel: forward localhost:<port> to localhost:<port> on <host>
+# usage: stun <host> <port>
+main() {
+  emulate -L zsh
+
+  if (( $# != 2 )); then
+    echo "usage: stun <host> <port>" >&2
+    return 1
+  fi
+
+  local target="$1"
+  local port="$2"
+
+  if [[ "$port" != <1-65535> ]]; then
+    echo "stun: invalid port: ${port}" >&2
+    return 1
+  fi
+
+  echo "stun: localhost:${port} -> ${target}:${port} (Ctrl-C to close)" >&2
+  ssh -N -L "${port}:localhost:${port}" "${target}"
+}
+
+main "$@"
