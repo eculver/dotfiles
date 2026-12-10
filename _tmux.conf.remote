@@ -24,6 +24,31 @@ bind + split-window -h # horizontal split
 unbind '"'
 bind _ split-window -v # vertical split
 
+## mouse: click to select a pane, drag a border to resize, wheel to scroll
+set -g mouse on
+
+## no lag on Escape (copy-mode, vim), and a longer window for -r repeats
+set -sg escape-time 0
+set -g repeat-time 1000
+
+## vim-style pane selection
+unbind Up
+unbind Down
+unbind Left
+unbind Right
+bind h select-pane -L
+bind j select-pane -D
+bind k select-pane -U
+bind l select-pane -R
+
+## resizing: prefix then H/J/K/L, keep tapping without re-pressing the prefix.
+## The local conf also binds C-H/C-J/C-K/C-L to resize by 5, but tmux treats
+## C-J and C-j as the same key, so that would clobber the C-j send-prefix above.
+bind -r H resize-pane -L
+bind -r J resize-pane -D
+bind -r K resize-pane -U
+bind -r L resize-pane -R
+
 ## window title
 set-option -g set-titles on
 set-option -g set-titles-string '#S:#I.#P #W' # window number,program name,active (or not)
@@ -51,3 +76,24 @@ setw -g window-status-activity-style 'bg=colour236,fg=colour231,none'
 setw -g window-status-separator ''
 setw -g window-status-format '#[fg=color231,bg=colour236] #I: #W '
 setw -g window-status-current-format '#[fg=colour236,bg=colour231,nobold,nounderscore,noitalics]#[fg=colour236,bg=colour231] #I: #[fg=colour236,bg=colour231,bold]#W #[fg=colour231,bg=colour236,nobold,nounderscore,noitalics]'
+
+set -g @plugin 'tmux-plugins/tpm'
+set -g @plugin 'tmux-plugins/tmux-battery'
+set -g @plugin 'Someblueman/tmux-ping'
+set -g @plugin 'eculver/tmux-date'
+# These ensure that I can restore sessions with Claude Code / Codex / etc when I restore a session
+set -g @plugin 'tmux-plugins/tmux-resurrect'
+set -g @plugin 'tmux-plugins/tmux-continuum'
+set -g @plugin 'timvw/tmux-assistant-resurrect'
+# A remote tmux server dies with the host (or the OOM killer), not with a
+# terminal, so bring the last save back as soon as a new server starts.
+set -g @continuum-restore 'on'
+
+run '~/.tmux/plugins/tpm/tpm'
+
+# tmux-assistant-resurrect sets its resurrect hooks as `bash "$HOME"'/...'`, but
+# tmux 3.4's `show-option -v` hands that back as `\$HOME`, which resurrect then
+# evals literally, so the hooks never run. Re-point them with `~` (which tmux
+# leaves alone) after tpm has loaded the plugin.
+set -g @resurrect-hook-post-save-all 'bash ~/.tmux/plugins/tmux-assistant-resurrect/scripts/save-assistant-sessions.sh'
+set -g @resurrect-hook-post-restore-all 'bash ~/.tmux/plugins/tmux-assistant-resurrect/scripts/restore-assistant-sessions.sh'
